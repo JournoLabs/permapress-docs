@@ -1,0 +1,40 @@
+---
+title: How it fits together
+description: The parts of PermaPress, and what each one stores.
+---
+
+Publishing and reading are separate paths. The app writes to Arweave and the chain; the Reader reads
+from them, and never talks to the app.
+
+```mermaid
+flowchart LR
+  app[App] -->|text and images| gateway[Upload gateway]
+  gateway --> arweave[(Arweave)]
+  app -->|attestations| eas[(EAS on OP Sepolia)]
+  eas --> indexer[EAS indexer]
+  reader[Reader] -->|records| indexer
+  reader -->|text and images| arweave
+  app -->|billing, feeds, handles| api[API]
+  api -->|Auto-publish| gateway
+  api -->|Auto-publish| eas
+  reader -->|which page a handle opens| api
+```
+
+| Part | What it does | What it stores |
+| --- | --- | --- |
+| App | Writing, importing and publishing, on web and desktop | Drafts and the progress of each publish, on the author's device |
+| Upload gateway | Accepts text and images and settles them on Arweave | Uploads that haven't settled yet |
+| Arweave | Permanent storage | Post text, images and files |
+| EAS | Contracts on the chain that record signed statements | Who published what, when, and where its content is |
+| EAS indexer | Makes attestations searchable | A copy of what is on the chain |
+| Reader | Renders public pages such as `permapress.xyz/posts` from the records | A cache it can lose |
+| API | Billing, Auto-publish from a feed, handles and email | Wallet addresses, subscriptions, feeds and handles |
+
+The API is optional for reading: without it, every page works except short `/@name` addresses. The app
+opens without it, but on the web it is also the way to the upload gateway.
+
+The upload gateway is run by the Seed Protocol project and isn't part of either PermaPress repository.
+EAS and its indexer are run by others too. What a Seed record is, and how the versions of one are linked,
+is in [Seed's documentation](https://www.seedprotocol.io/docs).
+
+The [repository map](/docs/reference/repository-map) says where each part's code is.

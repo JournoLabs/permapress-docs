@@ -3,4 +3,54 @@ title: Run the Reader locally
 description: Start the public site that renders published posts.
 ---
 
-The Reader is the public site that renders published posts. It reads records from Arweave and an EAS indexer, and holds no database of its own.
+The Reader renders posts, publications, identities and portfolios from their public records. It has no
+database, and needs no settings to show what is on OP Sepolia. You need [Bun](https://bun.sh) 1.4.5 or
+later.
+
+```bash
+git clone https://github.com/JournoLabs/permapress.git
+cd permapress
+bun install
+bun run dev:reader
+```
+
+Open `http://localhost:4321`. The first page can take ten seconds: its code is compiled and its records
+fetched. Later ones come from the cache in `apps/reader/cache`.
+
+| Address | Page |
+| --- | --- |
+| `/` | The network page, also at `/network` |
+| `/posts`, `/publications`, `/identities` | Directories |
+| `/posts/{post}`, `/{publication}/{post}` | A post |
+| `/{publication}` | A publication |
+| `/identities/{id}` | An author |
+| `/portfolios/{id}` | A portfolio |
+| `/media/{transaction}` | Redirects to an image or file on Arweave |
+| `/@{name}` | The page a handle opens. A 404 until you set [`PERMAPRESS_API_URL`](/docs/reference/reader-settings#gateway-and-api) |
+
+An image from a new post may be missing, because it hasn't settled on
+Arweave. The PermaPress gateway has it sooner:
+
+```bash title="apps/reader/.env"
+SEED_GATEWAY_READ_URL=https://api.permapress.xyz/api/seed-gateway
+```
+
+This also makes `/@{name}` addresses work, through the same API.
+
+## Read another chain
+
+The Reader finds records through an EAS indexer. To read a chain other than OP Sepolia, give it that
+chain's ID, name and indexer:
+
+```bash title="apps/reader/.env"
+PUBLIC_CHAIN_ID=31337
+PUBLIC_CHAIN_NAME=Local chain
+PUBLIC_CHAIN_EAS_GRAPHQL_URL=http://localhost:4000/graphql
+PUBLIC_CHAIN_ADDRESS_EXPLORER=none
+```
+
+It shows records only if Seed Protocol's schemas are registered there. Restart the Reader after changing
+the file. [Reader settings](/docs/reference/reader-settings) has the rest.
+
+To put it online under your own name, start with
+[Replace the PermaPress parts](/docs/reader/replace-the-permapress-parts).

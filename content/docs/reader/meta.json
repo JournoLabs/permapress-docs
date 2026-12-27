@@ -3,6 +3,9 @@
   "description": "Serve published posts under your own name",
   "root": true,
   "pages": [
-    "run-it-locally"
+    "run-it-locally",
+    "replace-the-permapress-parts",
+    "deploy-to-vercel",
+    "caching-and-media"
   ]
 }

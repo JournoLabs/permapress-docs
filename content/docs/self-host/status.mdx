@@ -3,4 +3,25 @@ title: Self-hosting status
 description: What runs on your own server today, and what is missing.
 ---
 
-PermaPress can't be self-hosted end to end yet. The source of the app, the Reader and the API is public, but there is no packaged way to run them together on your own server.
+You can't run all of PermaPress on your own server yet. All the code of the app, the Reader and the API
+is public, but it is set up for one deployment, at `permapress.xyz`, and publishing depends on a gateway
+that isn't in those repositories.
+
+| Part | On your own server | What is missing |
+| --- | --- | --- |
+| Reader | With code changes | It builds for Vercel only, through the adapter in `apps/reader/astro.config.mjs`. The address it puts in canonical and share links is fixed in the same file. See [Replace the PermaPress parts](/docs/reader/replace-the-permapress-parts) |
+| Web app | Not packaged | It builds to static files, but its `/api` functions are written for Vercel, and it needs response headers that `apps/web/vercel.json` sets |
+| Desktop app | Runs from source | Publishing needs an upload gateway, as below |
+| API | Not packaged | `docker-compose.production.yml` builds the images from source and expects two env files that have no example. It sends certificate notices to a PermaPress address, and `permapress.xyz` is written into some email templates and defaults |
+| Uploads | No | The gateway that puts content on Arweave is a separate Seed Protocol service. You need access to one, or your own |
+| Auto-publish | No | It needs the API, an upload gateway and a thirdweb secret key |
+| Billing | With your own Stripe account | Auto-publish is limited to Premium wallets, and the command that grants Premium without Stripe, `grant_premium`, works in local development only |
+
+There is also no single Compose file that runs the app, the Reader and the API together, and no published
+images.
+
+If you run your own, the [trademark policy](https://github.com/JournoLabs/permapress/blob/main/TRADEMARK.md)
+asks you to use another name and logo. It is a draft and not yet in force.
+
+What works today is [running the Reader](/docs/reader/run-it-locally) and
+[running the app from a clone](/docs/contribute/run-the-app).

@@ -1,0 +1,52 @@
+---
+title: Tests and checks
+description: What to run in each repository before you open a pull request.
+---
+
+## permapress
+
+```bash
+bun run check
+```
+
+It runs the type check, the linter and every test script, four at a time, and prints the output of the
+ones that fail. It ends with `check: all 163 passed`, or a list of failures. No settings are needed.
+
+To run one part:
+
+```bash
+bun run type-check
+bun run lint
+bun test packages/imprint
+```
+
+CI also builds the app and the Reader. If you changed the Reader or a package it uses, build it too:
+
+```bash
+bun run build:reader
+```
+
+## permapress-api
+
+The linter and formatter need [uv](https://docs.astral.sh/uv/), which installs Python 3.14 by itself:
+
+```bash
+uv sync --frozen
+uv run ruff check
+uv run ruff format --check
+```
+
+The type checker loads Django's settings, so outside Docker it needs two of them. Run it on the files
+you changed. The repository as a whole doesn't pass yet.
+
+```bash
+env USE_DOCKER=no DATABASE_URL=sqlite:///x.db uv run mypy permapress_api/handles/views.py
+```
+
+The tests need PostgreSQL and run in Docker, with `just pytest`.
+
+## No network in tests
+
+In both repositories a test that contacts another host fails. Stub the request. If a test does need a
+host, add it with a reason to `scripts/test-network-allowlist.json` in `permapress` or
+`tests/network_allowlist.json` in `permapress-api`.

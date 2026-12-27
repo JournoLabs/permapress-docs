@@ -1,0 +1,38 @@
+---
+title: Pull requests
+description: Branches, commit messages and what happens after a merge.
+---
+
+Open pull requests against `staging`, the default branch of both repositories. `main` is what
+production runs, and only a release moves it.
+
+## Commit messages
+
+Turn on the hooks once in each clone:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+A commit message must then name an issue, on a line of its own:
+
+| Repository | With an issue | Without one |
+| --- | --- | --- |
+| `permapress` | `Refs #24` | `Refs: none` |
+| `permapress-api` | `Refs JournoLabs/permapress#24` | `Refs: none` |
+
+Issues for both are in [`permapress`](https://github.com/JournoLabs/permapress/issues). Don't write
+`Fixes` or `Closes`: GitHub would close the issue when the change merges, before it is released.
+
+In `permapress-api` the hooks also run pre-commit. It comes with `uv sync`.
+
+## After a merge
+
+A merged change is deployed to the staging environment. It reaches production later, when a maintainer
+promotes a commit from `staging` to `main`.
+
+Contributions are under the MIT license. There is nothing to sign.
+
+Report a security problem privately, as
+[SECURITY.md](https://github.com/JournoLabs/permapress/blob/main/SECURITY.md) says, and not in an issue or
+a pull request.

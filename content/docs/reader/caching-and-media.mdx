@@ -1,0 +1,49 @@
+---
+title: Caching and media
+description: How long pages are kept, and where images come from.
+---
+
+## Pages
+
+Each page tells the CDN in front of it how long to keep a copy. After that time the CDN may serve the old
+copy once more while it fetches a new one.
+
+| Page | Fresh for | Old copy allowed for |
+| --- | --- | --- |
+| A post | 1 minute | 1 day |
+| A publication, identity or portfolio, and the directories | 15 seconds | 1 day |
+| A page whose content couldn't be read yet | 15 seconds | Not allowed |
+| A page that doesn't exist | 2 minutes | 10 minutes |
+| A handle the API didn't answer for | 15 seconds | Not allowed |
+| A share image | 5 minutes | 1 day |
+
+So a new version of a post can take a minute, plus one visit, to appear. The times are in
+`apps/reader/src/lib/cacheHeaders.ts`. They only have an effect behind a cache that follows
+`s-maxage` and `stale-while-revalidate`, as Vercel's does.
+
+## Records
+
+Behind the pages, assembled records are cached on disk. That is
+[a separate cache](/docs/reference/reader-settings#record-cache) with its own settings.
+
+## Images and files
+
+Pages link to `/media/{transaction}`, where the transaction is the file's ID on Arweave. The Reader asks
+each gateway in turn whether it has the file and redirects to the first that does:
+
+1. `SEED_GATEWAY_READ_URL`, if set
+2. `https://arweave.net`
+3. `https://zigza.xyz`
+4. `https://ar.seedprotocol.io`
+
+Each has 3 seconds to answer. One that fails three times is skipped for 15 seconds. The redirect is kept
+for an hour, and the visitor's browser downloads the file from the gateway, not through the Reader.
+
+If an image fails to load from the gateway it was sent to, the page asks again with `?attempt=1`, which
+skips the first gateway that has it.
+
+| Answer | Meaning |
+| --- | --- |
+| 302 | Found |
+| 404 | Every gateway answered, and none has it |
+| 504 | None has it, and at least one didn't answer |

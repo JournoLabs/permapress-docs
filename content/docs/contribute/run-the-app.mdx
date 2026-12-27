@@ -1,6 +1,68 @@
 ---
 title: Run the app
-description: Clone the app repository and start the authoring app.
+description: Start the web app, the desktop app and the Reader from a clone.
 ---
 
-The authoring app, the desktop app and the Reader are workspaces of one repository, [JournoLabs/permapress](https://github.com/JournoLabs/permapress).
+The web app, the desktop app and the Reader are workspaces of one repository. You need:
+
+- [Bun](https://bun.sh) 1.4.5 or later
+- [Node.js](https://nodejs.org) 22 or later
+- [mkcert](https://github.com/FiloSottile/mkcert), with `mkcert -install` run once, for local HTTPS
+- a client ID from [thirdweb](https://thirdweb.com)
+
+These steps were run on macOS.
+
+```bash
+git clone https://github.com/JournoLabs/permapress.git
+cd permapress
+bun install
+```
+
+The clone is on `staging`, the branch that changes go to.
+
+## Add a client ID
+
+In thirdweb, create a project and allow the domain `*.local.permapress.xyz`. Put its client ID in a
+file named `.env` at the root of the repository:
+
+```bash title=".env"
+VITE_THIRDWEB_CLIENT_ID=your-client-id
+```
+
+Without it the app stops at **Something went wrong**, which blames the browser. The browser console
+has the real message, `thirdwebClientId or thirdwebSecretKey is required`.
+
+## Web app
+
+```bash
+bun run dev:web
+```
+
+The first run makes a certificate in `.local-ssl/`. If `/etc/hosts` lacks the two names below, it also
+asks for your password to add them; set
+[`PERMAPRESS_DEV_SKIP_HOSTS=1`](/docs/reference/app-settings#local-development) to do that yourself.
+
+When it prints `Ready`:
+
+- the app is at `https://app.local.permapress.xyz:5173`
+- the Reader is at `https://local.permapress.xyz:5173`, showing public posts from OP Sepolia
+
+The first page takes about ten seconds while its code is compiled. If port 4321 is taken, the Reader
+moves to the next free one behind the same address. Don't start `dev:web` and `dev:reader` from the same
+clone at once: they share a cache folder, and `dev:web` never becomes ready.
+
+## Desktop app
+
+```bash
+bun run dev
+```
+
+The first run downloads Electron, then opens a window. It uses port 5173 too, so stop `dev:web` first.
+
+## What doesn't work yet
+
+Billing, Auto-publish and handles need the
+[API](https://github.com/JournoLabs/permapress-api). So does publishing from the web app, because
+uploads go through it to a Seed gateway.
+
+[Tests and checks](/docs/contribute/tests-and-checks) is next.

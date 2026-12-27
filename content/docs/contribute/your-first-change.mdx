@@ -1,0 +1,56 @@
+---
+title: Your first change
+description: One small documentation fix, from a clone to a pull request.
+---
+
+This fixes a mistake in the Reader's README. It says that the dev server forwards API calls to
+`http://127.0.0.1:8000` by default, and the code in `scripts/dev-web.mjs` says
+`http://api.local.permapress.xyz`. If it has been fixed since, follow the same steps for a
+[change of your own](https://github.com/JournoLabs/permapress/issues).
+
+You need [GitHub's CLI](https://cli.github.com), signed in, and the tools listed in
+[Run the app](/docs/contribute/run-the-app).
+
+1. Fork the repository and clone your fork.
+
+   ```bash
+   gh repo fork JournoLabs/permapress --clone
+   cd permapress
+   bun install
+   git config core.hooksPath .githooks
+   ```
+
+2. Make a branch.
+
+   ```bash
+   git switch -c docs/api-origin-default
+   ```
+
+3. Confirm what the code does.
+
+   ```bash
+   grep -rn "api.local.permapress.xyz" scripts/dev-web.mjs
+   ```
+
+4. In `apps/reader/README.md`, replace `http://127.0.0.1:8000` with `http://api.local.permapress.xyz`.
+
+5. Run the checks.
+
+   ```bash
+   bun run check
+   ```
+
+6. Commit. No issue covers this, so the message says so.
+
+   ```bash
+   git commit -am "docs(reader): correct the default API origin" -m "Refs: none"
+   ```
+
+7. Push, and open the pull request against `staging`.
+
+   ```bash
+   git push -u origin docs/api-origin-default
+   gh pr create --repo JournoLabs/permapress --base staging --fill
+   ```
+
+A maintainer reviews it. [Pull requests](/docs/contribute/pull-requests) says what happens after that.

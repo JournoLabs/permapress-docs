@@ -3,6 +3,10 @@
   "description": "Change the app or the API",
   "root": true,
   "pages": [
-    "run-the-app"
+    "run-the-app",
+    "tests-and-checks",
+    "pull-requests",
+    "decision-records",
+    "your-first-change"
   ]
 }

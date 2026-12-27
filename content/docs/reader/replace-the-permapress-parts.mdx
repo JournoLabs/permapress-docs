@@ -1,0 +1,51 @@
+---
+title: Replace the PermaPress parts
+description: What to change in a fork before you put the Reader online.
+---
+
+These are fixed in the code, so running the Reader under your own name means keeping a fork.
+
+## Your address
+
+Set `site` in `apps/reader/astro.config.mjs`:
+
+```js title="apps/reader/astro.config.mjs"
+site: 'https://reader.example.org',
+```
+
+Canonical links, share links and share images are built from it. Until you change it they point at
+`permapress.xyz`, and a search engine will credit your pages to that site.
+
+`DEFAULT_PUBLIC_HOST` in `packages/imprint/src/paths.ts` is the address used where no `site` is set.
+Change it to match.
+
+## Name and logo
+
+The [trademark policy](https://github.com/JournoLabs/permapress/blob/main/TRADEMARK.md), a draft not yet in
+force, asks a fork you distribute, or a service you offer to others, to have a name and logo that can't be
+mistaken for PermaPress's. You may say that it is based on PermaPress.
+
+- `packages/reader-ui/src/components/Wordmark.tsx` is the name in the header and footer.
+- `apps/reader/public/` has the icons, `og.png`, `site.webmanifest` and `llms.txt`.
+- Page titles and `og:site_name` say PermaPress. To find each place:
+
+  ```bash
+  grep -rn "PermaPress" apps/reader/src packages/reader-ui/src
+  ```
+
+## Links
+
+The lists are in `packages/reader-ui/src/components/HostFooter.tsx`:
+
+| Constant | Where it appears | Change |
+| --- | --- | --- |
+| `APPLY_LINK` | Header and footer | Points at a form on `permapress.xyz` that the Reader doesn't have. Remove it or point it at your own |
+| `PRODUCT_LINKS` | Footer | Directories the Reader serves, and `APPLY_LINK` |
+| `COMPANY_LINKS` | Footer | About, pricing, careers, privacy and terms. The Reader has none of these pages |
+
+## Handles
+
+`/@{name}` addresses belong to PermaPress and come from its API. Leave
+[both gateway and API settings](/docs/reference/reader-settings#gateway-and-api) unset and they are 404s.
+
+[Deploy to Vercel](/docs/reader/deploy-to-vercel) is next.

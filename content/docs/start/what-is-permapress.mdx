@@ -3,4 +3,22 @@ title: What PermaPress is
 description: A publishing app whose posts are permanent, signed records.
 ---
 
-PermaPress is an app for writing and publishing posts. A published post's text and images are stored on Arweave, and a record of it is signed by the author's wallet and attested on Ethereum through the Ethereum Attestation Service (EAS). Anyone can read those records without asking PermaPress for them.
+PermaPress is an app for writing and publishing posts, in the browser or on the desktop. When an
+author presses **Publish**, the post's text and images are stored on
+[Arweave](https://arweave.org), and a record of it is attested on a blockchain through the
+[Ethereum Attestation Service](https://attest.org) (EAS), from the author's own account. Anyone can
+read those records, or check a page against them, without asking PermaPress.
+
+Four kinds of thing can be published: posts, publications, identities and portfolios. Each is a
+[Seed Protocol](https://www.seedprotocol.io/docs) record, so other software that reads Seed can use
+them too. PermaPress publishes to OP Sepolia, a test network.
+
+- **Drafts stay on the author's device.** The app keeps them in a local database. There is no
+  PermaPress account holding them.
+- **Publishing again adds a version.** The earlier ones stay on the record.
+- **Unpublish** takes a page off the site. The copy on Arweave and its attestation remain.
+
+The code is MIT-licensed. The name and logo are covered by a separate
+[trademark policy](https://github.com/JournoLabs/permapress/blob/main/TRADEMARK.md).
+
+[How it fits together](/docs/start/how-it-fits-together) names the parts and what each one stores.

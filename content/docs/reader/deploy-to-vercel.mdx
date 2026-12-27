@@ -1,0 +1,34 @@
+---
+title: Deploy to Vercel
+description: Project settings for putting your fork of the Reader online.
+---
+
+<Callout type="warn">
+These steps come from the repository's own configuration. The production build was tested, but not a
+deployment to a new Vercel project.
+</Callout>
+
+Before you deploy, make the changes in
+[Replace the PermaPress parts](/docs/reader/replace-the-permapress-parts), and check that it builds:
+
+```bash
+bun run build:reader
+```
+
+Import your fork into Vercel as a new project, with these settings:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | `apps/reader` |
+| Build Command | `bun run build` |
+| Output Directory | Leave the default |
+| Production Branch | Your fork's branch. Vercel picks `staging`, the default branch |
+
+`apps/reader/vercel.json` turns off automatic deployments of `main` and `staging`. Remove the `git` entry
+from it in your fork, or deploy with Vercel's CLI.
+
+A page that reads a directory for the first time can take longer than 15 seconds, so the Reader asks for
+up to 60 seconds for each request. Your Vercel plan must allow that.
+
+No environment variable is required. [Reader settings](/docs/reference/reader-settings) lists the optional
+ones.

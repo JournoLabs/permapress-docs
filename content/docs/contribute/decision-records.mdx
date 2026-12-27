@@ -1,0 +1,23 @@
+---
+title: Decision records
+description: What they bind, and when a change needs a new one.
+---
+
+Imprint is the design system of the app and of every page that shows someone's records. Its rules are in
+[principles.md](https://github.com/JournoLabs/permapress/blob/main/docs/imprint/principles.md), and each
+links the record that settled it. The
+[register](https://github.com/JournoLabs/permapress/blob/main/docs/imprint/decisions/README.md) lists
+every record, including those for product behavior, the API and releases.
+
+Read the principles, and search the register for the thing you are changing, before you change anything a
+user sees. A change that contradicts an accepted record needs a new record, in the same pull request:
+
+1. Copy [`TEMPLATE.md`](https://github.com/JournoLabs/permapress/blob/main/docs/imprint/decisions/TEMPLATE.md)
+   to the next free number.
+2. State the decision as a fact in the title, and say in **Alternatives** why the old one lost.
+3. Add its row to the register.
+4. Mark the old record as superseded by yours. Change nothing else in it: accepted records are never
+   edited.
+
+Changes to `permapress-api` use the same records, in `permapress`. A fix that restores what a record
+already says needs no new one.
