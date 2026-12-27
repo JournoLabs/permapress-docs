@@ -3,4 +3,113 @@ title: App settings
 description: Every environment variable the web and desktop apps read.
 ---
 
-The web and desktop apps read these environment variables.
+Put these in a `.env` file at the root of the
+[`permapress`](https://github.com/JournoLabs/permapress) repository. A variable set in your shell wins
+over the file.
+
+Names starting with `VITE_` are compiled into the app when it is built. Changing one means
+restarting the dev server or building again, and anyone who loads the app can read its value, so
+never put a secret in one.
+
+The desktop app also reads some settings from the shell it is started in, under the same name without
+`VITE_`: `CHAIN` and every `CHAIN_*` name, `ARWEAVE_HOST`, `ARWEAVE_GATEWAY`, `SEED_GATEWAY_TRANSPORT`
+and `PUBLIC_HOST`. There the shell value wins over the compiled `VITE_` one, so a packaged app can be
+pointed at another chain or host. A blank value counts as unset.
+
+## Wallet and publishing
+
+Signing in and publishing need the first two.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `VITE_THIRDWEB_CLIENT_ID` | None | Client ID of a [thirdweb](https://thirdweb.com) project. The app signs people in and sends transactions through it. A client ID is public; restrict it to your domains in thirdweb |
+| `VITE_MODULAR_ACCOUNT_MODULE_CONTRACT` | None | Address of the Seed executor contract that publishes on behalf of the author's account. It must be the executor the account factory installs. The dev server prints the right address in the browser console when it isn't |
+| `VITE_THIRDWEB_ACCOUNT_FACTORY_ADDRESS` | Seed's factory, on OP Sepolia | Contract that creates authors' accounts. Any other chain needs it set; without it the app stops at startup |
+
+## Uploads and Arweave
+
+Post content and images are uploaded through a Seed gateway, and read back from a public Arweave
+gateway. If the upload gateway doesn't answer, publishing fails; the app doesn't try another.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `VITE_SEED_GATEWAY_PROXY_BASE_URL` | `/api/seed-gateway` | Web only. Where the app sends uploads: the API's gateway proxy |
+| `VITE_UPLOAD_API_BASE_URL` | None | Sends uploads here instead, on web and desktop. An address on `seedprotocol.io` is ignored |
+| `VITE_SEED_GATEWAY_TRANSPORT` | `http-gateway` | `http-gateway`, `hybrid` or `hyper`. The last two also read through the gateway: the proxy on web, a process the app starts on desktop |
+| `SEED_GATEWAY_TRANSPORT` | `VITE_SEED_GATEWAY_TRANSPORT` | The desktop app's own value for the row above |
+| `SEED_GATEWAY_HYPER_KEY` | None | Desktop only, secret. Key of the gateway operator to connect to. With `hybrid` or `hyper`, the desktop app uses it to start the local process on port 1984 that carries uploads. A build with this key in a `VITE_` name fails |
+| `SEED_GATEWAY_PROXY_ORIGIN` | `PERMAPRESS_API_ORIGIN` | Dev server only. Where it forwards `/api/seed-gateway` |
+| `VITE_SEED_GATEWAY_PROXY_ORIGIN` | None | Another name for `SEED_GATEWAY_PROXY_ORIGIN`, read when that is unset |
+| `VITE_ARWEAVE_HOST` | `arweave.net` | Host name of the Arweave gateway the app reads from |
+| `ARWEAVE_HOST` | `VITE_ARWEAVE_HOST` | The desktop app's own value for the row above |
+| `VITE_ARWEAVE_GATEWAY` | None | Gateway URL whose host is used when no Arweave host is set |
+| `ARWEAVE_GATEWAY` | `VITE_ARWEAVE_GATEWAY` | The desktop app's own value for the row above |
+
+## API
+
+Billing, Auto-publish, handles and notifications come from
+[`permapress-api`](https://github.com/JournoLabs/permapress-api). The app opens without it,
+with those features off. On the web it is also where uploads go, so publishing needs it or
+`VITE_UPLOAD_API_BASE_URL`.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `PERMAPRESS_API_ORIGIN` | `http://api.local.permapress.xyz` in dev | Where the dev server and the deployed web app's functions forward `/api/*`. A deployed web app has no default and answers 502 without it |
+| `VITE_BILLING_ENABLED` | Off | `1` turns on everything that needs a signed-in API call: Premium, Auto-publish, handles and notifications. `0` turns it off even when the next setting is set |
+| `VITE_BILLING_API_BASE_URL` | The app's own origin | Origin for those calls. Setting it also turns billing on. The desktop app needs an absolute address here |
+| `VITE_BETA_GATE_ENABLED` | Off | Web only. `1` asks for an invite code before the app opens |
+| `VITE_BETA_API_BASE_URL` | The app's own origin | Origin of the invite check |
+
+## Links to other hosts
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `VITE_PUBLIC_HOST` | `https://permapress.xyz` | Origin of the Reader that **View page** opens. `none` removes the link. On a local chain the default is `none`. `bun run dev:web` sets it to the local Reader |
+| `PUBLIC_HOST` | `VITE_PUBLIC_HOST` | The desktop app's own value for the row above |
+| `VITE_MARKETING_ORIGIN` | `https://permapress.xyz` | Origin of the beta application link on the invite screen |
+
+## Chain
+
+The app publishes to OP Sepolia, a test network, unless told otherwise. `VITE_CHAIN` picks a preset and
+each other setting replaces one of its fields. An address set to `none` is turned off. A chain is
+treated as local when its ID is 31337 or 1337, or its RPC address is on your own machine.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `VITE_CHAIN` | `op-sepolia` | Preset: `op-sepolia`, or `twin` for a local copy of it. Any other value stops the app |
+| `CHAIN` | `VITE_CHAIN` | The shell's name for the preset. `CHAIN=twin` makes the dev server fill in the rest from the twin's own file. A production build refuses `twin` |
+| `VITE_CHAIN_ID` | `11155420` | Chain ID |
+| `VITE_CHAIN_NAME` | `OP Sepolia` | Name shown in the app |
+| `VITE_CHAIN_TESTNET` | `1` | Marks the chain as a test network for the wallet |
+| `VITE_CHAIN_CURRENCY_NAME` | `Sepolia Ether` | Name of the chain's currency |
+| `VITE_CHAIN_CURRENCY_SYMBOL` | `ETH` | Symbol of the chain's currency |
+| `VITE_CHAIN_RPC_URL` | thirdweb's RPC for the chain | JSON-RPC address the app sends its calls to |
+| `VITE_CHAIN_PUBLIC_RPC_URL` | `https://sepolia.optimism.io` | RPC address used on a chain other than OP Sepolia when `VITE_CHAIN_RPC_URL` is unset |
+| `VITE_CHAIN_EAS_GRAPHQL_URL` | `https://optimism-sepolia.easscan.org/graphql` | Index of attestations the app reads records from |
+| `VITE_CHAIN_EAS_ADDRESS` | `0x4200000000000000000000000000000000000021` | Ethereum Attestation Service contract |
+| `VITE_CHAIN_SCHEMA_REGISTRY_ADDRESS` | `0x4200000000000000000000000000000000000020` | Schema registry contract |
+| `VITE_CHAIN_BUNDLER_URL` | thirdweb's bundler | Service that submits account transactions. Required on a chain thirdweb doesn't host |
+| `VITE_CHAIN_THIRDWEB_HOSTED` | `1`, or `0` on a local chain | Whether thirdweb pays gas on this chain. When `0`, authors' accounts pay their own through `VITE_CHAIN_BUNDLER_URL` |
+| `VITE_CHAIN_PRICED` | `1`, or `0` on a local chain | Whether the currency has a market price. When `0`, no publishing cost is shown |
+| `VITE_CHAIN_ADDRESS_EXPLORER` | `https://sepolia-optimism.etherscan.io/address` | Start of links to an address |
+| `VITE_CHAIN_ATTESTATION_EXPLORER` | `https://optimism-sepolia.easscan.org/attestation/view` | Start of links to an attestation |
+| `VITE_EAS_ATTESTATION_VIEW_BASE` | None | Older name for the row above, read when that is unset |
+
+## Local development
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `VITE_PORT` | `5173` | Port the app is served on. `bun run dev:web` puts the app and the Reader on this one port |
+| `PORT` | None | Used when `VITE_PORT` is unset |
+| `PERMAPRESS_DEV_SKIP_HOSTS` | Off | `1` stops `bun run dev:web` from adding its names to `/etc/hosts` |
+| `PERMAPRESS_DEV_SKIP_STRIPE` | Off | `1` stops `bun run dev:web:billing` from starting the Stripe listener |
+| `SEED_TWIN_JSON` | `../seed-protocol/.twin/twin.json` | File describing the running twin |
+| `TWIN_API` | Off | `local` keeps billing and Auto-publish on while using the twin, against a local API. The dev server refuses any other API with it |
+
+## Builds
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `VITE_PERMAPRESS_ENV` | `development` in the dev server, `production` in a build | `development`, `preview`, `staging` or `production`. Decides which unfinished features are on, from `features.json`. An unknown value counts as `production` |
+| `VITE_LOGROCKET_APP_ID` | None | Web only. Records sessions to this [LogRocket](https://logrocket.com) app. Unset, nothing is recorded |
+| `VITE_PERF_PROFILE` | Off | `1` compiles the portfolio profiler into a production build. It stays off until the page is opened with `?perf=1` |

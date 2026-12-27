@@ -1,0 +1,40 @@
+---
+title: Reader settings
+description: Every environment variable the Reader reads.
+---
+
+The Reader needs none of these to run: without them it reads records on OP Sepolia and media from
+public Arweave gateways. They are read on the server and never sent to the browser.
+
+When you run the Reader on its own, put them in `apps/reader/.env`. `bun run dev:web` passes the Reader
+your shell and the `.env` file at the root of the repository instead. On a host, set them as the
+project's environment variables.
+
+## Gateway and API
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `SEED_GATEWAY_READ_URL` | None | Base address of a Seed gateway to ask for media and post text before the public ones, such as `https://api.permapress.xyz/api/seed-gateway`. An upload that hasn't settled on Arweave yet is only there |
+| `PERMAPRESS_API_URL` | The origin of `SEED_GATEWAY_READ_URL` | API that says which page `/@name` opens. With neither set, every `/@name` address is a 404 |
+| `SITE_PROFILE_TOKEN` | None | Secret. Turns on `?profile=<token>`, which returns a CPU profile of rendering that page. Unset, the parameter is ignored |
+
+## Chain
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `PUBLIC_CHAIN` | `op-sepolia` | Preset the rows below start from: `op-sepolia`, or `twin` for a local copy of it |
+| `PUBLIC_CHAIN_ID` | `11155420` | Chain ID the records are on |
+| `PUBLIC_CHAIN_NAME` | `OP Sepolia` | Name shown in a page's record panel |
+| `PUBLIC_CHAIN_EAS_GRAPHQL_URL` | `https://optimism-sepolia.easscan.org/graphql` | Index of attestations the Reader finds records in. Without one it can't render a page |
+| `PUBLIC_CHAIN_ADDRESS_EXPLORER` | `https://sepolia-optimism.etherscan.io/address` | Start of the link on **Signed by**. `none` removes the link |
+
+The Reader accepts the app's other [chain settings](/docs/reference/app-settings#chain) with a
+`PUBLIC_` prefix, and does nothing with them.
+
+## Record cache
+
+Assembled records are cached on disk by Seed's query package, in `./cache` by default. `CACHE_DIR`
+moves that folder. On Vercel the Reader puts it in the temporary directory, because the rest of the
+file system is read-only there. `CACHE_ENABLED=false` turns the cache off.
+[Seed's query documentation](https://www.seedprotocol.io/docs/packages/query/overview#environment-variables)
+lists the rest.

@@ -5,6 +5,9 @@
 - **Take facts from the code.** The source is the public `main` branch of `JournoLabs/permapress` and
   `JournoLabs/permapress-api`. Read the code that uses a setting or serves an endpoint; don't rely on
   a comment or a README. The docs change to match the code, never the reverse.
+- **The first cell of a table row on a settings or endpoints page is read by `bun run check:sources`.**
+  Put one name there, in inline code. Don't add a name to `sources/ignore.json` to make the check pass
+  unless readers have no use for it, and say why.
 - **Run every command you write on a setup page** in a fresh clone with no private keys. If a step
   needs a key or a service the reader can't get, the page says so.
 - **Everything here is public,** including commit messages. Name only public repositories and hosts.

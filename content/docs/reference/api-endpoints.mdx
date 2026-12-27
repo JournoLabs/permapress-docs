@@ -1,0 +1,112 @@
+---
+title: API endpoints
+description: What the PermaPress API serves and who may call it.
+---
+
+This API is built for the PermaPress app. Any endpoint can change or go away without notice.
+
+Production is `https://api.permapress.xyz`. Requests and answers are JSON, and an error is
+`{ "error": "…" }`, or `{ "detail": "…" }` for a 429 from a request limit. **Who** in the tables below is one of:
+
+- **Anyone:** no token.
+- **Wallet:** `Authorization: Bearer <billing JWT>`, the token `POST /api/auth/login` gives a wallet.
+- **Wallet or support:** also accepts the token of PermaPress support staff, for an author who has
+  support access on. What support may change is narrower than what the author may.
+
+A call without a valid token gets a 401. Where a row says Premium, a wallet without it gets a 403.
+
+## Status and sign-in
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /health` | Anyone | The running version, chain ID, environment and list of features it can serve |
+| `GET /api/version` | Anyone | The same answer as `/health` |
+| `GET /api/auth/payload` | Anyone | Makes a sign-in message for `?address=`, for the wallet to sign |
+| `POST /api/auth/login` | Anyone | Checks the signed message and returns the billing JWT |
+| `GET /api/auth/features` | Wallet | Unfinished features turned on for this wallet as a tester |
+
+## Invites
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `POST /api/beta/redeem` | Anyone | Exchanges an invite code for a beta token. Limited per address |
+| `GET /api/beta/status` | Beta token | Whether that token's invite is still valid |
+
+## Billing
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /api/billing/status` | Wallet | The wallet's Premium subscription, read from Stripe when it has a customer there |
+| `POST /api/billing/checkout` | Wallet | Starts a Stripe Checkout for Premium or for one handle, and returns its address |
+| `POST /api/billing/portal` | Wallet | Returns the address of the wallet's Stripe billing portal |
+
+## Auto-publish feeds
+
+A pipeline is one feed connected to one publication.
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /api/auto-publish/pipelines` | Wallet or support | Lists the wallet's pipelines |
+| `POST /api/auto-publish/pipelines` | Wallet or support | Creates a pipeline. Premium. When it is created on, items already in the feed are not published |
+| `GET /api/auto-publish/pipelines/{pipeline_id}` | Wallet or support | Reads one pipeline |
+| `PUT /api/auto-publish/pipelines/{pipeline_id}` | Wallet or support | Changes a pipeline or turns it on or off. Premium |
+| `DELETE /api/auto-publish/pipelines/{pipeline_id}` | Wallet | Deletes a pipeline, unless a post is publishing or an import is using it |
+| `PUT /api/auto-publish/pipelines/{pipeline_id}/authors` | Wallet or support | Says which identity each author name in the feed is, without pausing the feed. Premium |
+| `POST /api/auto-publish/pipelines/{pipeline_id}/check` | Wallet | Checks the feed now, at most once per cooldown. Premium |
+| `POST /api/auto-publish/pipelines/{pipeline_id}/test` | Wallet or support | Shows what one feed item would become, without publishing it. Premium |
+| `POST /api/auto-publish/pipelines/{pipeline_id}/release` | Wallet or support | Publishes every item held for one author name. Premium |
+| `GET /api/auto-publish/pipelines/{pipeline_id}/runs` | Wallet or support | The last 50 items the pipeline handled |
+| `POST /api/auto-publish/pipelines/{pipeline_id}/runs/{run_id}/retry` | Wallet or support | Tries a held or failed item again with the current settings. Premium |
+| `POST /api/auto-publish/pipelines/{pipeline_id}/runs/{run_id}/cancel` | Wallet | Takes a queued item out of the queue before it starts |
+| `POST /api/auto-publish/preview` | Wallet or support | Fetches a feed and returns its XML and title. Premium |
+| `POST /api/auto-publish/resolve` | Wallet or support | Says what a link in a feed is, with its article text or a preview of its file. Premium |
+| `GET /api/auto-publish/resolve-media/{token}` | Anyone | Serves a file that a preview named, for a short time. The token in the address is the permission |
+
+## Auto-publish keys
+
+Auto-publish signs with a key the author approves in their wallet.
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /api/auto-publish/automation` | Wallet | Whether the wallet has approved a key |
+| `POST /api/auto-publish/automation/prepare` | Wallet | Creates a key for the wallet to approve. Premium |
+| `POST /api/auto-publish/automation/confirm` | Wallet | Records the approval. Premium |
+| `POST /api/auto-publish/automation/revoke` | Wallet | Stops using the key and, unless told not to, turns the wallet's pipelines off |
+| `GET /api/auto-publish/keys-to-remove` | Wallet | Keys still approved on the author's account that should be removed. 404 where the feature is off |
+| `POST /api/auto-publish/keys-to-remove/{removal_id}/check` | Wallet | Checks the chain to see whether a key has been removed. 404 where the feature is off |
+| `PUT /api/auto-publish/managed-account` | Wallet | Records the address of the account that publishes for the wallet |
+
+## Handles
+
+A handle is a short address, such as `permapress.xyz/@name`. These answer 404 where handles are off, and
+the wallet ones do too for a wallet that isn't a tester where handles are limited to testers.
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /api/handles` | Wallet | The wallet's handles, and whether it can claim or buy another |
+| `POST /api/handles` | Wallet | Claims the one handle Premium includes |
+| `GET /api/handles/check` | Wallet | Whether `?handle=` can be claimed |
+| `PATCH /api/handles/{handle}` | Wallet | Points the handle at another page, three times a year |
+| `DELETE /api/handles/{handle}` | Wallet | Undoes a claim made in the last minute |
+| `POST /api/handles/{handle}/retire` | Wallet | Retires the handle. It keeps opening its page for a year and can't be claimed again |
+| `GET /api/handles/{handle}/resolve` | Anyone | Which page the handle opens. The Reader calls this |
+
+## Import and portfolio
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /api/fetch-text` | Wallet | The HTML of the page at `?url=`, for importing a post in the web app. Limited per wallet |
+| `POST /api/portfolio/resolve` | Wallet | What a link is, for adding it to a portfolio: its kind, its outlet and the file to keep |
+| `POST /api/portfolio/images` | Wallet | The images a linked page offers |
+
+## Notifications and support
+
+| Endpoint | Who | What it does |
+| --- | --- | --- |
+| `GET /api/notifications` | Wallet | The address email goes to, and which emails are on |
+| `PUT /api/notifications` | Wallet | Turns those emails on or off |
+| `GET /api/auto-publish/support-access` | Wallet | Whether support may work on the wallet's feeds. 404 for a wallet that never had Premium |
+| `PUT /api/auto-publish/support-access` | Wallet | Changes that |
+| `GET /api/support-requests/current` | Wallet | What support has asked the author to do, if anything |
+| `POST /api/support-requests/{request_id}/seen` | Wallet | Records that the author opened the request |
+| `POST /api/support-requests/{request_id}/report` | Wallet | Reports the result of one action, and returns whether the server can see it was done |

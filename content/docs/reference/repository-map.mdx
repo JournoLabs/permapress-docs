@@ -1,0 +1,102 @@
+---
+title: Repository map
+description: The workspaces, services and ports, and the settings that connect them.
+---
+
+PermaPress is two repositories. [`permapress`](https://github.com/JournoLabs/permapress) holds the app
+and the Reader. [`permapress-api`](https://github.com/JournoLabs/permapress-api) holds the server for
+what the app can't do alone: billing, Auto-publish, handles and email.
+
+```mermaid
+flowchart LR
+  app[App] -->|/api| django[Django]
+  app -->|uploads| proxy[seed-gateway-proxy]
+  app -->|attestations| chain[(OP Sepolia)]
+  proxy --> arweave[(Arweave)]
+  celery[Celery] --> ingest[feed-ingest]
+  celery --> publish[feed-publish]
+  django --> ingest
+  publish --> proxy
+  publish --> chain
+  reader[Reader] -->|handles| django
+  reader -->|records| chain
+  reader -->|media and text| arweave
+```
+
+## permapress
+
+Bun workspaces.
+
+| Workspace | What it is |
+| --- | --- |
+| `packages/app` | The app's React code, shared by web and desktop |
+| `packages/imprint` | Design tokens, public addresses and the chain settings, shared by the app and the Reader |
+| `packages/reader-ui` | React components for public pages, used by the Reader |
+| `packages/vite-config` | Vite settings shared by web and desktop, including local twin support |
+| `apps/web` | Builds the app for the browser. `apps/web/api` holds the Vercel functions that forward `/api/*` |
+| `apps/desktop` | Builds the app for Electron |
+| `apps/reader` | The Reader, an Astro app that renders public pages from their records |
+
+`docs/imprint/` holds the design principles and decision records.
+
+## permapress-api
+
+A Django project with Celery workers and Node services, run by Docker Compose.
+
+| Django app | What it does |
+| --- | --- |
+| `permapress_api/billing` | Wallet sign-in and Stripe |
+| `permapress_api/beta` | Invite codes |
+| `permapress_api/auto_publish` | Feeds, their keys, notifications, support access and archive import |
+| `permapress_api/handles` | Handles |
+| `permapress_api/testers` | Which wallets have unfinished features on |
+| `permapress_api/emails` | Previews of the email templates, for staff |
+| `permapress_api/ops_auth` | Staff sign-in for Flower and the Traefik dashboard |
+| `permapress_api/users` | Staff accounts |
+
+| Service | Port | What it does |
+| --- | --- | --- |
+| `django` | 8000 | The API |
+| `celeryworker`, `celerybeat` | | Checks feeds on a schedule and does the work after a request |
+| `celerypublishworker` | | Publishes Auto-publish posts, one at a time |
+| `services/feed-ingest` | 1986 | Fetches and parses feeds and pages |
+| `services/feed-publish` | 1987 | Publishes a post with the author's approved key |
+| `services/seed-gateway-proxy` | 1985 | Carries uploads to a Seed gateway |
+| `services/feed-fixture` | 1988 | A feed and sites to test Auto-publish with |
+| `services/key-signer` | | Optional AWS stack that holds Auto-publish keys |
+| `services/emails` | | Source of the email templates |
+| `traefik` | 80, 443 | Routes the local host names to the containers |
+| `flower` | 5555 | Shows Celery's queue, for staff |
+| `postgres`, `redis` | | Database and queue |
+
+Only Traefik's ports and the test feed's are open on your machine. The others are reached from inside
+Docker or through Traefik.
+
+## Local addresses
+
+| Address | What answers |
+| --- | --- |
+| `https://app.local.permapress.xyz:5173` | The app, from `bun run dev:web` |
+| `https://local.permapress.xyz:5173` | The Reader, from `bun run dev:web` |
+| `http://localhost:4321` | The Reader on its own, from `bun run dev:reader` |
+| `https://api.local.permapress.xyz` | The API, from `just up` |
+| `https://api.local.permapress.xyz/api/seed-gateway` | The gateway proxy |
+| `https://fixtures.local.permapress.xyz` | The test feed |
+| `https://flower.local.permapress.xyz` | Flower |
+
+## What connects them
+
+| From | To | Setting |
+| --- | --- | --- |
+| App | Django | [`PERMAPRESS_API_ORIGIN`](/docs/reference/app-settings#api), and `VITE_BILLING_API_BASE_URL` on desktop |
+| App | seed-gateway-proxy | [`VITE_SEED_GATEWAY_PROXY_BASE_URL`](/docs/reference/app-settings#uploads-and-arweave) |
+| App | Reader | [`VITE_PUBLIC_HOST`](/docs/reference/app-settings#links-to-other-hosts) |
+| Django | App | [`AUTH_DOMAIN`](/docs/reference/api-settings#sign-in-and-billing), which must be the app's exact origin |
+| Django | feed-ingest, feed-publish | [`FEED_INGEST_URL` and `FEED_PUBLISH_URL`](/docs/reference/api-settings#auto-publish) |
+| feed-publish | seed-gateway-proxy | [`SEED_GATEWAY_PROXY_URL`](/docs/reference/api-settings#feed-publish) |
+| Reader | Django | [`PERMAPRESS_API_URL`](/docs/reference/reader-settings#gateway-and-api) |
+| Reader | seed-gateway-proxy | [`SEED_GATEWAY_READ_URL`](/docs/reference/reader-settings#gateway-and-api) |
+
+The app, the Reader, Django and feed-publish must all be on the same chain. The app and feed-publish
+must also name the same executor, in `VITE_MODULAR_ACCOUNT_MODULE_CONTRACT` and
+`MODULAR_ACCOUNT_MODULE_CONTRACT`.

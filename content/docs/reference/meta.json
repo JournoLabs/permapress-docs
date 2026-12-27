@@ -3,6 +3,10 @@
   "description": "Settings, endpoints and repositories",
   "root": true,
   "pages": [
-    "app-settings"
+    "app-settings",
+    "reader-settings",
+    "api-settings",
+    "api-endpoints",
+    "repository-map"
   ]
 }

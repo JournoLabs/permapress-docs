@@ -22,11 +22,24 @@ bun run test
 bun run types:check
 bun run lint
 bun run check:links
+bun run check:sources
 bun run build
 ```
 
 `check:links` finds links to pages and headings that don't exist. Link to another page as
 `/docs/<section>/<page>`.
+
+`check:sources` compares the reference pages with the code at the commits in `sources/commits.json`.
+It fails when a setting or endpoint in the code isn't on its page, or one on a page has left the code.
+A name left out on purpose goes in `sources/ignore.json` with the reason. To bring the docs up to a
+newer commit:
+
+```bash
+node scripts/check-sources.mjs --head      # what has changed on main
+```
+
+Put the new commits in `sources/commits.json`, run `node scripts/list-endpoints.mjs` (it needs
+[uv](https://docs.astral.sh/uv/) and no database), and update the pages until `check:sources` passes.
 
 Open the pull request against `main`. A merge publishes.
 

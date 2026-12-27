@@ -1,0 +1,210 @@
+---
+title: API settings
+description: Every environment variable the API and its services read.
+---
+
+[`permapress-api`](https://github.com/JournoLabs/permapress-api) runs in Docker Compose. Locally its
+containers read `.envs/.local/.django` and `.envs/.local/.postgres`, which git ignores. Recreate the
+containers with `just up` after changing either.
+
+For local work, `USE_DOCKER` and the three required PostgreSQL settings must be set. The rest have
+defaults, and a feature whose keys are missing is off.
+
+## Django
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `USE_DOCKER` | None | Required locally. `yes` lets the debug toolbar recognise requests from the Docker network |
+| `DJANGO_SETTINGS_MODULE` | `config.settings.local` | Settings file to load. Production sets `config.settings.production` |
+| `DJANGO_SECRET_KEY` | A development key | Secret. Django's signing key. Required in production |
+| `DJANGO_DEBUG` | `False` | Debug mode. The local settings turn it on whatever this says |
+| `DJANGO_READ_DOT_ENV_FILE` | `False` | Also reads a `.env` file at the root of the repository |
+| `PERMAPRESS_DOMAIN` | `permapress.xyz` | Parent domain that the other host names and cookie domains are built from |
+| `PERMAPRESS_ENV` | `development` in debug mode, else `production` | `development`, `staging` or `production`. Decides which unfinished features are on, from `features.json` |
+| `SESSION_COOKIE_DOMAIN` | `.` and `PERMAPRESS_DOMAIN` | Domain of the staff session cookie |
+| `CSRF_COOKIE_DOMAIN` | `.` and `PERMAPRESS_DOMAIN` | Domain of the CSRF cookie |
+| `FORWARD_AUTH_DJANGO_HOST` | `api.` and `PERMAPRESS_DOMAIN` | Host that staff are sent to when Flower or the Traefik dashboard asks them to sign in. Fixed in local development |
+| `API_PUBLIC_URL` | `https://api.` and `PERMAPRESS_DOMAIN` | Start of the unsubscribe links in email |
+
+## Database and queue
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `POSTGRES_DB` | None | Required. Database name |
+| `POSTGRES_USER` | None | Required. Database user |
+| `POSTGRES_PASSWORD` | None | Required, secret. Its password |
+| `POSTGRES_HOST` | `postgres` | Database host |
+| `POSTGRES_PORT` | `5432` | Database port |
+| `DATABASE_URL` | None | Secret. One address Django uses instead of the five settings above. The database container still needs them |
+| `REDIS_URL` | `redis://redis:6379/0` | Redis, used as Celery's queue and, in production, the cache |
+
+## Sign-in and billing
+
+The app signs in with a wallet signature and gets a token, the billing JWT, for its other calls.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `AUTH_DOMAIN` | `https://app.local.permapress.xyz:5173` | The app's origin. A sign-in made for any other is refused, and links in email open here |
+| `BILLING_JWT_SECRET` | A development value | Secret. Signs the billing JWT |
+| `BILLING_CORS_ORIGINS` | `*` | Comma-separated origins whose pages may call `/api/` from a browser |
+| `STRIPE_API_KEY` | None | Secret. Stripe key for Checkout, the billing portal and reading subscriptions. Use a test key locally |
+| `STRIPE_PRICE_ID` | None | Price of Premium |
+| `STRIPE_HANDLE_PRICE_ID` | None | One-time price of a handle. Unset, handles can't be bought |
+| `STRIPE_WEBHOOK_SECRET` | None | Secret. Checks that a webhook came from Stripe |
+| `STRIPE_WEBHOOK_SECRET_FILE` | `/run/stripe/webhook_secret` locally | File to read that secret from. The local Stripe listener writes it |
+| `BETA_JWT_SECRET` | A development value | Secret. Signs the token an invite code gives |
+
+## Auto-publish
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `FEED_INGEST_URL` | `http://feed-ingest:1986` | Service that fetches and parses feeds and pages |
+| `FEED_PUBLISH_URL` | `http://feed-publish:1987` | Service that publishes a post |
+| `FEED_PUBLISH_TIMEOUT_SECONDS` | `300` | How long Django waits for a publish |
+| `FEED_CHECK_NOW_COOLDOWN_SECONDS` | `120` | Shortest time between two checks of one feed that an author asks for |
+| `AUTOMATION_KEY_SECRET` | `DJANGO_SECRET_KEY` | Secret. Encrypts the keys Auto-publish signs with |
+| `MODULAR_ACCOUNT_MODULE_CONTRACT` | None | Address of the Seed executor. Must match the app's `VITE_MODULAR_ACCOUNT_MODULE_CONTRACT`. feed-publish needs it to publish |
+| `FEED_INGEST_ALLOW_HOSTS` | Set by Compose to the test feeds | Comma-separated hosts that may be fetched even though they resolve to a private address |
+
+## Import limits
+
+These apply to importing an existing archive, which is unfinished and off in production.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `MIGRATION_MAX_CANDIDATES` | `2000` | Most posts found for one import |
+| `MIGRATION_MAX_CRAWL_PAGES` | `200` | Most pages read while looking for posts |
+| `MIGRATION_HOST_DELAY_MS` | `1000` | Milliseconds between two requests to one site |
+| `MIGRATION_MAX_APPROVED` | `500` | Most posts approved in one import |
+| `MIGRATION_MAX_APPROVED_PER_WALLET` | `2000` | Most posts one wallet approves in 30 days |
+| `PERMAPRESS_SITE_HOSTS` | `PERMAPRESS_DOMAIN`, with and without `www.` | Hosts whose links count as PermaPress pages when checking that a site belongs to the author |
+
+## Request limits
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `BETA_REDEEM_THROTTLE_RATE` | `20/hour` | Invite codes tried from one address |
+| `FETCH_TEXT_THROTTLE_RATE` | `60/hour` | Pages imported by one wallet |
+| `FETCH_TEXT_IP_THROTTLE_RATE` | `600/hour` | Pages imported from one address |
+
+## Email and support
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `MAILGUN_API_KEY` | None | Secret. Sends email through Mailgun. Locally, email is printed to the console without it |
+| `MAILGUN_DOMAIN` | None | Sending domain. Required with the key |
+| `MAILGUN_API_URL` | `https://api.mailgun.net/v3` | Mailgun's address. EU accounts use another |
+| `DJANGO_EMAIL_BACKEND` | Console, or Mailgun when its key is set | Django email backend class. Production always uses Mailgun |
+| `DJANGO_DEFAULT_FROM_EMAIL` | `PermaPress <noreply@mg.permapress.xyz>` | Sender of email |
+| `DJANGO_SERVER_EMAIL` | `DJANGO_DEFAULT_FROM_EMAIL` | Sender of error reports |
+| `SUPPORT_INBOX_EMAIL` | `support@permapress.xyz` | Reply address on email to authors |
+| `SUPPORT_JWT_SECRET` | A development value | Secret. Signs the token support staff use to help an author who allowed it |
+| `SUPPORT_ACCESS_DEFAULT_ON` | `False` | Whether support access starts on for a new Premium account |
+| `SUPPORT_CHANGES_EMAIL_DELAY_SECONDS` | `900` | How long after support's last change to a feed its owner is emailed |
+
+## Chain
+
+Django and feed-publish read the same names. Unset, both use OP Sepolia, a test network. In
+feed-publish an address set to `none` is turned off. `just up --twin` writes these for a local copy
+of the chain.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `CHAIN` | `op-sepolia` | feed-publish. Preset: `op-sepolia` or `twin` |
+| `CHAIN_ID` | `11155420` | Chain ID. feed-publish refuses a request from Django for another chain |
+| `CHAIN_NAME` | `OP Sepolia` | feed-publish. Name used in messages |
+| `CHAIN_TESTNET` | `1` | feed-publish. Marks the chain as a test network |
+| `CHAIN_CURRENCY_NAME` | `Sepolia Ether` | feed-publish. Name of the chain's currency |
+| `CHAIN_CURRENCY_SYMBOL` | `ETH` | feed-publish. Symbol of the chain's currency |
+| `CHAIN_RPC_URL` | `https://sepolia.optimism.io` | JSON-RPC address |
+| `CHAIN_PUBLIC_RPC_URL` | `https://sepolia.optimism.io` | feed-publish. Used when `CHAIN_RPC_URL` is unset |
+| `FEED_PUBLISH_RPC_URL` | None | feed-publish. Older name for `CHAIN_RPC_URL` |
+| `CHAIN_RPC_TIMEOUT_SECONDS` | `5` | Django. How long one RPC call may take |
+| `CHAIN_EAS_GRAPHQL_URL` | `https://optimism-sepolia.easscan.org/graphql` | feed-publish. Index of attestations |
+| `CHAIN_EAS_ADDRESS` | `0x4200000000000000000000000000000000000021` | Ethereum Attestation Service contract |
+| `CHAIN_SCHEMA_REGISTRY_ADDRESS` | `0x4200000000000000000000000000000000000020` | Schema registry contract |
+| `CHAIN_BUNDLER_URL` | thirdweb's bundler | feed-publish. Required on a chain thirdweb doesn't host |
+| `CHAIN_THIRDWEB_HOSTED` | `1`, or `0` on a local chain | feed-publish. Whether thirdweb pays gas on this chain |
+| `THIRDWEB_ACCOUNT_FACTORY_ADDRESS` | Seed's factory, on OP Sepolia | Contract that creates authors' accounts. Any other chain needs it set |
+
+## feed-publish
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `THIRDWEB_CLIENT_ID` | None | Client ID of a thirdweb project. Required to publish |
+| `THIRDWEB_SECRET_KEY` | None | Secret. Server key of the same project. Required to publish |
+| `SEED_GATEWAY_PROXY_URL` | Set by Compose | Gateway that uploads and Arweave reads go through. Required to publish |
+| `FEED_PUBLISH_FILES_DIR` | Set by Compose | Where publishes in progress are kept. Unset, one that a restart interrupts can't be resumed |
+| `FEED_PUBLISH_WAIT_MS` | `240000` | A publish that records nothing new for this long is stopped |
+| `FEED_PUBLISH_MAX_WAIT_MS` | `285000` | Longest a publish may take. Keep it under `FEED_PUBLISH_TIMEOUT_SECONDS` |
+| `FEED_PUBLISH_HOST` | `0.0.0.0` | Address to listen on |
+| `FEED_PUBLISH_PORT` | `1987` | Port to listen on |
+
+## Gateway proxy
+
+seed-gateway-proxy carries the app's uploads to a Seed gateway. It needs a key or an upstream, and
+exits without one.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `SEED_GATEWAY_HYPER_KEY` | None | Secret. Key of the gateway operator to connect to |
+| `SEED_GATEWAY_LOCAL_UPSTREAM` | None | HTTP address of a gateway to forward to instead. `just up` sets it from its flags |
+| `SEED_PUBLISH_API_KEY` | None | Secret. Added to uploads for an operator that asks for a key |
+| `SEED_GATEWAY_CORS_ORIGINS` | None | Comma-separated origins whose pages may call the proxy, or `*` |
+| `SEED_GATEWAY_PUBLIC_RAW_BASE` | `https://arweave.net` | Arweave gateway to read from when the operator no longer has a file. `off` stops that |
+| `SEED_GATEWAY_STORE_PATH` | Set by Compose | Folder where the connection's state is kept |
+| `SEED_GATEWAY_PROXY_HOST` | `0.0.0.0` | Address to listen on |
+| `SEED_GATEWAY_PROXY_PORT` | `1985` | Port to listen on |
+
+## feed-ingest and the test feed
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `FEED_INGEST_HOST` | `0.0.0.0` | Address feed-ingest listens on |
+| `FEED_INGEST_PORT` | `1986` | Port feed-ingest listens on |
+| `FEED_FIXTURE_HOST` | `0.0.0.0` | Address the test feed listens on |
+| `FEED_FIXTURE_PORT` | `1988` | Port the test feed listens on |
+| `FEED_FIXTURE_BASE_URL` | Set by Compose | Start of the links in the test feed's items |
+| `FEED_FIXTURE_SITES` | Set by Compose | Test sites to serve, as `profile=host` pairs |
+| `FEED_FIXTURE_AUTOCREATE` | On | `false` answers 404 for a feed that doesn't exist, instead of making it |
+| `FEED_FIXTURE_STATE` | Set in the image | File the test feeds are saved in |
+
+## Key signer
+
+Optional. With a key signer, the keys Auto-publish signs with are held in AWS KMS instead of the
+database. The signer is a separate AWS stack with its own parameters, in
+[`services/key-signer`](https://github.com/JournoLabs/permapress-api/tree/main/services/key-signer).
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `KEY_SIGNER_URL` | None | Address of the signer. Unset, keys are kept in the database, encrypted |
+| `KEY_SIGNER_REGION` | None | Its AWS region |
+| `KEY_SIGNER_CREATE_ACCESS_KEY_ID` | None | Django. Access key that may create and disable keys |
+| `KEY_SIGNER_CREATE_SECRET_ACCESS_KEY` | None | Django, secret. Its secret key |
+| `KEY_SIGNER_SIGN_ACCESS_KEY_ID` | None | feed-publish. Access key that may sign |
+| `KEY_SIGNER_SIGN_SECRET_ACCESS_KEY` | None | feed-publish, secret. Its secret key |
+| `KEY_SIGNER_REQUIRED` | `False` | Production only. Stops Django at startup when a setting it needs for the signer is missing |
+
+## Production
+
+Only `config/settings/production.py` reads these.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `DJANGO_ADMIN_URL` | None | Required. Path of the admin, ending in `/` |
+| `DJANGO_ALLOWED_HOSTS` | The API's hosts on `PERMAPRESS_DOMAIN` | Host names Django answers |
+| `DJANGO_CSRF_TRUSTED_ORIGINS` | The API's hosts on `PERMAPRESS_DOMAIN` | Origins the admin's forms may be sent from |
+| `DJANGO_SECURE_SSL_REDIRECT` | `True` | Redirects HTTP to HTTPS |
+| `DJANGO_SECURE_HSTS_INCLUDE_SUBDOMAINS` | `True` | Applies HSTS to subdomains |
+| `DJANGO_SECURE_HSTS_PRELOAD` | `True` | Allows HSTS preloading |
+| `DJANGO_SECURE_CONTENT_TYPE_NOSNIFF` | `True` | Sends `X-Content-Type-Options: nosniff` |
+| `SESSION_COOKIE_NAME` | `__Secure-sessionid` | Name of the staff session cookie |
+| `CSRF_COOKIE_NAME` | `__Secure-csrftoken` | Name of the CSRF cookie |
+| `DB_POOL_MIN_SIZE` | `1` | Database connections each process keeps open |
+| `DB_POOL_MAX_SIZE` | `20` | Most connections each process opens. Times the number of processes, it must stay under PostgreSQL's limit |
+| `DB_POOL_TIMEOUT` | `10` | Seconds to wait for a free connection |
+| `DJANGO_EMAIL_SUBJECT_PREFIX` | `[PermaPress] ` | Start of the subject of email to administrators |
+| `SENTRY_DSN` | None | Required. Sentry project that errors are sent to |
+| `SENTRY_ENVIRONMENT` | `PERMAPRESS_ENV`, else `production` | Environment name in Sentry |
+| `SENTRY_TRACES_SAMPLE_RATE` | `0` | Share of requests traced |
+| `DJANGO_SENTRY_LOG_LEVEL` | `20` | Lowest log level, as a number, kept as context for an error |
