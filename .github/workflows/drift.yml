@@ -1,0 +1,38 @@
+name: Compare with the code
+
+# Compares the reference with the newest main of the app and the API, and keeps one open issue,
+# labelled `drift`, listing what differs.
+on:
+  schedule:
+    - cron: '17 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: drift
+
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: '3.14'
+          enable-cache: false
+      - name: List the API's endpoints
+        run: node scripts/list-endpoints.mjs --head
+      # check-sources exits 1 for a difference and for a crash; only a difference prints a report.
+      - name: Compare
+        run: node scripts/check-sources.mjs --head --markdown > report.md || test -s report.md
+      - name: Update the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/drift-issue.mjs report.md

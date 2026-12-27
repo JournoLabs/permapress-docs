@@ -41,6 +41,9 @@ node scripts/check-sources.mjs --head      # what has changed on main
 Put the new commits in `sources/commits.json`, run `node scripts/list-endpoints.mjs` (it needs
 [uv](https://docs.astral.sh/uv/) and no database), and update the pages until `check:sources` passes.
 
+CI runs all of these. Every Monday a workflow compares the reference with the newest `main` of both
+repositories and lists what differs in an issue labelled `drift`.
+
 Open the pull request against `main`. A merge publishes.
 
 ## Licence
