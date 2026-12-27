@@ -18,7 +18,7 @@ Open <http://localhost:3000/docs>.
 ## Before you open a pull request
 
 ```bash
-bun test
+bun run test
 bun run types:check
 bun run lint
 bun run check:links
