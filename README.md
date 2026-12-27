@@ -1,0 +1,37 @@
+# PermaPress docs
+
+The documentation at [permapress.xyz/docs](https://permapress.xyz/docs): a
+[Fumadocs](https://fumadocs.dev) app on Next.js. It describes the code in
+[JournoLabs/permapress](https://github.com/JournoLabs/permapress) and
+[JournoLabs/permapress-api](https://github.com/JournoLabs/permapress-api).
+
+Pages are MDX files in `content/docs/`, one folder per section. A section's `meta.json` sets the
+order of its pages.
+
+```bash
+bun install
+bun run dev
+```
+
+Open <http://localhost:3000/docs>.
+
+## Before you open a pull request
+
+```bash
+bun test
+bun run types:check
+bun run lint
+bun run check:links
+bun run build
+```
+
+`check:links` finds links to pages and headings that don't exist. Link to another page as
+`/docs/<section>/<page>`.
+
+Open the pull request against `main`. A merge publishes.
+
+## Licence
+
+MIT; see [LICENSE](./LICENSE). Geist is under the SIL Open Font License, in
+`src/assets/fonts/Geist-OFL.txt`. The PermaPress name and logo are covered by the
+[trademark policy](https://github.com/JournoLabs/permapress/blob/main/TRADEMARK.md).

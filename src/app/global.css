@@ -1,0 +1,180 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+@theme {
+  --font-sans: var(--font-geist), system-ui, -apple-system, sans-serif;
+}
+
+/* Light: paper, wash, rule and ink. Dark keeps Fumadocs' neutral theme. */
+:root {
+  --color-fd-background: #ffffff;
+  --color-fd-foreground: #0f1419;
+  --color-fd-muted: #f7f9f9;
+  --color-fd-muted-foreground: #536471;
+  --color-fd-card: #f7f9f9;
+  --color-fd-card-foreground: #0f1419;
+  --color-fd-popover: #ffffff;
+  --color-fd-popover-foreground: #0f1419;
+  --color-fd-secondary: #f7f9f9;
+  --color-fd-secondary-foreground: #0f1419;
+  --color-fd-border: #eff3f4;
+  --color-fd-accent: #eff3f4;
+  --color-fd-accent-foreground: #0f1419;
+  --color-fd-primary: #a600b8;
+  --color-fd-primary-foreground: #ffffff;
+  --color-fd-ring: #a600b8;
+}
+
+.dark {
+  --color-fd-background: hsl(0, 0%, 7.04%);
+  --color-fd-foreground: hsl(0, 0%, 92%);
+  --color-fd-muted: hsl(0, 0%, 12.9%);
+  --color-fd-muted-foreground: hsla(0, 0%, 70%, 0.8);
+  --color-fd-card: hsl(0, 0%, 9.8%);
+  --color-fd-card-foreground: hsl(0, 0%, 98%);
+  --color-fd-popover: hsl(0, 0%, 11.6%);
+  --color-fd-popover-foreground: hsl(0, 0%, 86.9%);
+  --color-fd-secondary: hsl(0, 0%, 12.9%);
+  --color-fd-secondary-foreground: hsl(0, 0%, 92%);
+  --color-fd-border: hsla(0, 0%, 40%, 20%);
+  --color-fd-accent: hsla(0, 0%, 40.9%, 30%);
+  --color-fd-accent-foreground: hsl(0, 0%, 90%);
+  --color-fd-primary: #df70ee;
+  --color-fd-primary-foreground: hsl(0, 0%, 9%);
+  --color-fd-ring: #df70ee;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+html > body[data-scroll-locked] {
+  margin-right: 0px !important;
+  --removed-body-scroll-bar-size: 0px !important;
+}
+
+/*
+ * Fumadocs places the section tabs and the page in one grid cell, so the tabs stretch over the
+ * page. Keep them to one row at the top and start the page below it.
+ */
+@media (width >= 48rem) {
+  #nd-docs-layout > .overflow-auto.border-b {
+    position: sticky;
+    top: 0;
+    align-self: start;
+  }
+
+  #nd-docs-layout > #nd-page {
+    margin-top: 2.5rem;
+  }
+}
+
+.prose :is(h1, h2, h3, h4) {
+  text-wrap: balance;
+}
+
+.prose :is(p, li) {
+  text-wrap: pretty;
+}
+
+.prose a:not([data-card], :is(h1, h2, h3, h4) > a) {
+  color: var(--color-fd-primary);
+}
+
+/* Inline code: sized relative to its text so it also shrinks in table cells. */
+.prose :not(pre) > code {
+  font-size: 0.8125em;
+  padding: 0.125em 0.375em;
+  border-radius: 0.3125rem;
+}
+
+.prose :is(h1, h2, h3, h4) :not(pre) > code,
+.prose :is(h1, h2, h3, h4) > code {
+  font-size: 0.85em;
+}
+
+/*
+ * Callouts (src/components/Callout.tsx). Every type shares one lightness and
+ * chroma per theme and differs only in hue, so no type reads louder than another:
+ * blue for info, amber for warnings, red for errors, green for success, plum for ideas. The
+ * fill and border are that color mixed into the page background at fixed steps. Light mode
+ * uses a dark tone and dark mode a light one, so the icon and title keep at least 4.5:1
+ * contrast against the fill.
+ */
+.callout {
+  --callout-l: 47%;
+  --callout-c: 0.12;
+  --callout-h: 245;
+  --callout-fill: 10%;
+  --callout-edge: 30%;
+  --callout: oklch(var(--callout-l) var(--callout-c) var(--callout-h));
+  display: flex;
+  gap: 0.75rem;
+  margin-block: 1.25rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid color-mix(in oklab, var(--callout) var(--callout-edge), var(--color-fd-background));
+  border-radius: 0.625rem;
+  background: color-mix(in oklab, var(--callout) var(--callout-fill), var(--color-fd-background));
+  color: var(--color-fd-foreground);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.dark .callout {
+  --callout-l: 80%;
+  --callout-c: 0.12;
+  --callout-fill: 14%;
+  --callout-edge: 34%;
+}
+
+.callout[data-type='warning'] { --callout-h: 75; }
+.callout[data-type='error'] { --callout-h: 25; }
+.callout[data-type='success'] { --callout-h: 145; }
+.callout[data-type='idea'] { --callout-h: 310; }
+
+/* Icon box is one line of text tall, so the icon centers on the first line. */
+.callout-icon {
+  display: flex;
+  align-items: center;
+  height: 1.6em;
+  flex-shrink: 0;
+  color: var(--callout);
+}
+
+.callout-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  min-width: 0;
+  flex: 1;
+}
+
+.callout-title {
+  margin: 0;
+  font-weight: 600;
+  color: var(--callout);
+}
+
+.callout-content > * + * {
+  margin-top: 0.625em;
+}
+
+.callout-content a {
+  color: inherit;
+  text-decoration-color: color-mix(in oklab, var(--callout) 60%, transparent);
+}
+
+.callout-content a:hover {
+  text-decoration-color: var(--callout);
+}
+
+.callout-content :not(pre) > code {
+  background: color-mix(in oklab, var(--callout) 12%, var(--color-fd-background));
+  border-color: color-mix(in oklab, var(--callout) 20%, transparent);
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Contribute",
+  "description": "Change the app or the API",
+  "root": true,
+  "pages": [
+    "run-the-app"
+  ]
+}

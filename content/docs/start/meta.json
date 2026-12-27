@@ -1,0 +1,8 @@
+{
+  "title": "Start",
+  "description": "What PermaPress is and how it fits together",
+  "root": true,
+  "pages": [
+    "what-is-permapress"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Self-host",
+  "description": "What works on your own server today",
+  "root": true,
+  "pages": [
+    "status"
+  ]
+}
