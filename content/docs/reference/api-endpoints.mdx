@@ -60,6 +60,9 @@ A pipeline is one feed connected to one publication.
 | `GET /api/auto-publish/pipelines/{pipeline_id}/runs` | Wallet or support | The last 50 items the pipeline handled |
 | `POST /api/auto-publish/pipelines/{pipeline_id}/runs/{run_id}/retry` | Wallet or support | Tries a held or failed item again with the current settings. Premium |
 | `POST /api/auto-publish/pipelines/{pipeline_id}/runs/{run_id}/cancel` | Wallet | Takes a queued item out of the queue before it starts |
+| `POST /api/auto-publish/links` | Wallet or support | Finds the feed's site, which must link to the owner's PermaPress page before the feed can publish. Returns a phrase that can go on the site instead of a link. Premium. 404 where the feature is off |
+| `GET /api/auto-publish/links/{link_id}` | Wallet or support | Whether the link or the phrase was found, and when it was last looked for. Premium. 404 where the feature is off |
+| `POST /api/auto-publish/links/{link_id}/check` | Wallet or support | Looks for the link or the phrase on the site again. Premium. 409 while a check is running, 404 where the feature is off |
 | `POST /api/auto-publish/preview` | Wallet or support | Fetches a feed and returns its XML and title. Premium |
 | `POST /api/auto-publish/resolve` | Wallet or support | Says what a link in a feed is, with its article text or a preview of its file. Premium |
 | `GET /api/auto-publish/resolve-media/{token}` | Anyone | Serves a file that a preview named, for a short time. The token in the address is the permission |
