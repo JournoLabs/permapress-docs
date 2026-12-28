@@ -65,6 +65,7 @@ needs permission to open a Stripe CLI session.
 | `FEED_INGEST_URL` | `http://feed-ingest:1986` | Service that fetches and parses feeds and pages |
 | `FEED_PUBLISH_URL` | `http://feed-publish:1987` | Service that publishes a post |
 | `FEED_PUBLISH_TIMEOUT_SECONDS` | `300` | How long Django waits for a publish |
+| `PUBLISH_TURNS` | `3` | How many accounts may publish at once. Each account publishes one post at a time |
 | `FEED_CHECK_NOW_COOLDOWN_SECONDS` | `120` | Shortest time between two checks of one feed that an author asks for |
 | `AUTOMATION_KEY_SECRET` | `DJANGO_SECRET_KEY` | Secret. Encrypts the keys Auto-publish signs with. Set it before the first key is created: keys stored before a change can't be read after it |
 | `MODULAR_ACCOUNT_MODULE_CONTRACT` | None | Address of the Seed executor. Must match the app's `VITE_MODULAR_ACCOUNT_MODULE_CONTRACT`. feed-publish needs it to publish |
@@ -172,6 +173,7 @@ exits without one.
 | `FEED_FIXTURE_SITES` | Set by Compose | Test sites to serve, as `profile=host` pairs |
 | `FEED_FIXTURE_AUTOCREATE` | On | `false` answers 404 for a feed that doesn't exist, instead of making it |
 | `FEED_FIXTURE_STATE` | Set in the image | File the test feeds are saved in |
+| `SEED_TWIN_JSON` | `../seed-protocol/.twin/twin.json` | File describing the running twin, read by `just up --twin` |
 
 ## Key signer
 

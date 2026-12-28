@@ -58,7 +58,7 @@ A Django project with Celery workers and Node services, run by Docker Compose.
 | --- | --- | --- |
 | `django` | 8000 | The API |
 | `celeryworker`, `celerybeat` | | Checks feeds on a schedule and does the work after a request |
-| `celerypublishworker` | | Publishes Auto-publish posts, one at a time |
+| `celerypublishworker` | | Publishes Auto-publish posts, up to three at once |
 | `services/feed-ingest` | 1986 | Fetches and parses feeds and pages |
 | `services/feed-publish` | 1987 | Publishes a post with the author's approved key |
 | `services/seed-gateway-proxy` | 1985 | Carries uploads to a Seed gateway |

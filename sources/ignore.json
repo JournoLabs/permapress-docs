@@ -46,6 +46,7 @@
     "ENV_SPEND_PER_HOUR": "Set on the key signer's Lambda by its CloudFormation template; see services/key-signer/README.md",
     "EXECUTOR": "Set on the key signer's Lambda by its CloudFormation template; see services/key-signer/README.md",
     "EXECUTOR_SELECTORS": "Set on the key signer's Lambda by its CloudFormation template; see services/key-signer/README.md",
+    "FEED_PUBLISH_IMAGE": "Read only by a test run by hand, services/feed-publish/scripts/overlap.mjs",
     "KEY_SPEND_PER_HOUR": "Set on the key signer's Lambda by its CloudFormation template; see services/key-signer/README.md",
     "MAX_FEE_PER_GAS": "Set on the key signer's Lambda by its CloudFormation template; see services/key-signer/README.md",
     "MAX_PARTS": "Set on the key signer's Lambda by its CloudFormation template; see services/key-signer/README.md",
