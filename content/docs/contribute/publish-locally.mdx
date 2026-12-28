@@ -1,0 +1,36 @@
+---
+title: Publish locally
+description: Why a clone can't publish a post by itself yet, and what you can test instead.
+---
+
+You can't publish a post using only what is in the public repositories. Publishing has two steps, and
+only the second can be run on your own machine:
+
+1. The app uploads the post's text and images to a Seed gateway, which puts them on Arweave.
+2. The author's account records them in attestations on the chain.
+
+The app and the API contain clients for the gateway, but there is no public gateway you can run yourself.
+If an upload fails, publishing stops before anything reaches the chain.
+
+If someone who runs a gateway has given you access:
+
+- For the web app, set its key as `SEED_GATEWAY_HYPER_KEY` in the API's `.envs/.local/.django`, and
+  `SEED_PUBLISH_API_KEY` if they gave you one. Uploads go through
+  [the API's gateway proxy](/docs/reference/api-settings#gateway-proxy).
+- For the desktop app, set `SEED_GATEWAY_HYPER_KEY` and `SEED_GATEWAY_TRANSPORT=hybrid` in the
+  [app's settings](/docs/reference/app-settings#uploads-and-arweave).
+
+You also need `VITE_MODULAR_ACCOUNT_MODULE_CONTRACT`. Publishing then goes to OP Sepolia, a test network,
+where the records are public.
+
+## A local chain
+
+[`seed-protocol`](https://github.com/JournoLabs/seed-protocol#local-op-sepolia-twin) can run a twin of OP
+Sepolia on your machine, with its own indexer, and `bun run dev:web:twin` starts the app against it. The
+twin replaces the chain and not the gateway, so uploads need one there too.
+
+## What to test without a gateway
+
+The Reader and its public pages don't use one. The parts of publishing that prepare
+and check a post have tests that need no network: see
+[Tests and checks](/docs/contribute/tests-and-checks).

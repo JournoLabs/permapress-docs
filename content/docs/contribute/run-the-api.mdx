@@ -1,0 +1,113 @@
+---
+title: Run the API
+description: Start Django, its workers and services in Docker, and connect the app.
+---
+
+You need the API to work on billing, Auto-publish, handles or email. You need:
+
+- [Docker](https://docs.docker.com/get-started/get-docker/) with Compose, and about 10 GB of free disk
+- [just](https://github.com/casey/just)
+- [Node.js](https://nodejs.org) 22 or later
+- [mkcert](https://github.com/FiloSottile/mkcert), with `mkcert -install` run once
+- [uv](https://docs.astral.sh/uv/), for the commit hooks, linter and type checker
+
+Ports 80, 443, 1986 and 1988 must be free. These steps were run on macOS.
+
+```bash
+git clone https://github.com/JournoLabs/permapress-api.git
+cd permapress-api
+```
+
+## Settings
+
+The containers need these before they start. Create two files, which git ignores:
+
+```bash
+mkdir -p .envs/.local
+```
+
+```bash title=".envs/.local/.django"
+USE_DOCKER=yes
+REDIS_URL=redis://redis:6379/0
+```
+
+```bash title=".envs/.local/.postgres"
+POSTGRES_HOST=postgres
+POSTGRES_PORT=5432
+POSTGRES_DB=permapress
+POSTGRES_USER=permapress
+POSTGRES_PASSWORD=a-local-password
+```
+
+[API settings](/docs/reference/api-settings) lists the rest. None of them is needed to start.
+
+## Host names
+
+Add the local names to `/etc/hosts`. The script asks for your password and saves a copy of the file
+first:
+
+```bash
+sudo ./add_local_hosts.sh
+```
+
+## Start it
+
+```bash
+just build
+just up --no-billing
+```
+
+The first build takes ten minutes or more. `--no-billing` leaves out the Stripe listener, which needs a
+Stripe key. Django creates the database tables when it starts, so give it a few seconds.
+
+`just up` also says that Path B is off. That is the upload gateway, which needs
+[a key](/docs/contribute/publish-locally). Without one the `seed-gateway-proxy` container exits, and the
+rest runs. On macOS, `just up` fails if port 1986 is taken, even with no key; choose another with
+`just up --no-billing --gateway-port=1996`.
+
+Check that it answers:
+
+```bash
+curl https://api.local.permapress.xyz/health
+```
+
+You get JSON with the chain ID, the environment and what this API can serve.
+
+## Run the tests
+
+```bash
+just pytest
+```
+
+## Connect the app
+
+In the [app's](/docs/contribute/run-the-app) `.env`, turn on the features that use the API, then restart
+`bun run dev:web`, which forwards them to `api.local.permapress.xyz`:
+
+```bash title=".env"
+VITE_BILLING_ENABLED=1
+```
+
+Auto-publish needs a Premium wallet. To make yours Premium without Stripe:
+
+```bash
+just grant-premium 0xYourWalletAddress
+```
+
+## Look inside
+
+`just manage createsuperuser` makes a staff user. With it you can sign in at
+`https://api.local.permapress.xyz/admin/`, and then open the queue at
+`https://flower.local.permapress.xyz`.
+
+```bash
+just logs django
+```
+
+## Stop it
+
+```bash
+just down
+```
+
+This keeps the database. `just prune` deletes it too.

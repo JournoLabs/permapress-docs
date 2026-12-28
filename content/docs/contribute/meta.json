@@ -4,6 +4,8 @@
   "root": true,
   "pages": [
     "run-the-app",
+    "run-the-api",
+    "publish-locally",
     "tests-and-checks",
     "pull-requests",
     "decision-records",

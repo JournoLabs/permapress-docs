@@ -7,8 +7,9 @@ description: Every environment variable the API and its services read.
 containers read `.envs/.local/.django` and `.envs/.local/.postgres`, which git ignores. Recreate the
 containers with `just up` after changing either.
 
-For local work, `USE_DOCKER` and the three required PostgreSQL settings must be set. The rest have
-defaults, and a feature whose keys are missing is off.
+For local work, `USE_DOCKER`, `REDIS_URL` and the five PostgreSQL settings must be set, because the
+containers' start scripts read them too. The rest have defaults, and a feature whose keys are missing is
+off.
 
 ## Django
 
@@ -33,10 +34,10 @@ defaults, and a feature whose keys are missing is off.
 | `POSTGRES_DB` | None | Required. Database name |
 | `POSTGRES_USER` | None | Required. Database user |
 | `POSTGRES_PASSWORD` | None | Required, secret. Its password |
-| `POSTGRES_HOST` | `postgres` | Database host |
-| `POSTGRES_PORT` | `5432` | Database port |
+| `POSTGRES_HOST` | `postgres` in Django | Required in the containers. Database host: `postgres` in Compose |
+| `POSTGRES_PORT` | `5432` in Django | Required in the containers. Database port |
 | `DATABASE_URL` | None | Secret. One address Django uses instead of the five settings above. The database container still needs them |
-| `REDIS_URL` | `redis://redis:6379/0` | Redis, used as Celery's queue and, in production, the cache |
+| `REDIS_URL` | `redis://redis:6379/0` in Django | Required by Flower. Redis, used as Celery's queue and, in production, the cache |
 
 ## Sign-in and billing
 
