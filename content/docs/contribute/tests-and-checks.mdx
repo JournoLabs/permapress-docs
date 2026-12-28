@@ -20,10 +20,17 @@ bun run lint
 bun test packages/imprint
 ```
 
-CI also builds the app and the Reader. If you changed the Reader or a package it uses, build it too:
+CI doesn't run on pull requests from forks in this repository, so your own run is the one that counts.
+If you changed the Reader or a package it uses, build it too:
 
 ```bash
 bun run build:reader
+```
+
+For the app:
+
+```bash
+bun run build:web
 ```
 
 ## permapress-api

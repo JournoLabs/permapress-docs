@@ -15,7 +15,8 @@ bun run dev:reader
 ```
 
 Open `http://localhost:4321`. The first page can take ten seconds: its code is compiled and its records
-fetched. Later ones come from the cache in `apps/reader/cache`.
+fetched. The dev server reads the records again for each page. To keep them on disk, set
+[`CACHE_ENABLED=true`](/docs/reference/reader-settings#record-cache).
 
 | Address | Page |
 | --- | --- |
@@ -47,6 +48,7 @@ PUBLIC_CHAIN_ID=31337
 PUBLIC_CHAIN_NAME=Local chain
 PUBLIC_CHAIN_EAS_GRAPHQL_URL=http://localhost:4000/graphql
 PUBLIC_CHAIN_ADDRESS_EXPLORER=none
+PUBLIC_CHAIN_ATTESTATION_EXPLORER=none
 ```
 
 It shows records only if Seed Protocol's schemas are registered there. Restart the Reader after changing

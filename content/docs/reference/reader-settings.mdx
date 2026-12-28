@@ -27,14 +27,15 @@ project's environment variables.
 | `PUBLIC_CHAIN_NAME` | `OP Sepolia` | Name shown in a page's record panel |
 | `PUBLIC_CHAIN_EAS_GRAPHQL_URL` | `https://optimism-sepolia.easscan.org/graphql` | Index of attestations the Reader finds records in. Without one it can't render a page |
 | `PUBLIC_CHAIN_ADDRESS_EXPLORER` | `https://sepolia-optimism.etherscan.io/address` | Start of the link on **Signed by**. `none` removes the link |
+| `PUBLIC_CHAIN_ATTESTATION_EXPLORER` | `https://optimism-sepolia.easscan.org/attestation/view` | Start of the links to a record's attestation. `none` removes them |
 
 The Reader accepts the app's other [chain settings](/docs/reference/app-settings#chain) with a
 `PUBLIC_` prefix, and does nothing with them.
 
 ## Record cache
 
-Assembled records are cached on disk by Seed's query package, in `./cache` by default. `CACHE_DIR`
-moves that folder. On Vercel the Reader puts it in the temporary directory, because the rest of the
+Assembled records are cached on disk by Seed's query package, in `./cache` by default. The dev server
+doesn't use the cache unless `CACHE_ENABLED=true`. `CACHE_DIR` moves the folder. On Vercel the Reader puts it in the temporary directory, because the rest of the
 file system is read-only there. `CACHE_ENABLED=false` turns the cache off.
 [Seed's query documentation](https://www.seedprotocol.io/docs/packages/query/overview#environment-variables)
 lists the rest.

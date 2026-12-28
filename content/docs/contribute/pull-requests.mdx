@@ -6,6 +6,9 @@ description: Branches, commit messages and what happens after a merge.
 Open pull requests against `staging`, the default branch of both repositories. `main` is what
 production runs, and only a release moves it.
 
+CI runs on your pull request in `permapress-api`. In `permapress` it doesn't run on forks, so say in the
+pull request that `bun run check` passed.
+
 ## Commit messages
 
 Turn on the hooks once in each clone:

@@ -6,7 +6,9 @@ description: What the PermaPress API serves and who may call it.
 This API is built for the PermaPress app. Any endpoint can change or go away without notice.
 
 Production is `https://api.permapress.xyz`. Requests and answers are JSON, and an error is
-`{ "error": "…" }`, or `{ "detail": "…" }` for a 429 from a request limit. **Who** in the tables below is one of:
+`{ "error": "…" }`, or `{ "detail": "…" }` for some 404s and for a 429 from a request limit.
+`GET /api/fetch-text` answers with plain text, and `GET /api/auto-publish/resolve-media/{token}` with a
+file. **Who** in the tables below is one of:
 
 - **Anyone:** no token.
 - **Wallet:** `Authorization: Bearer <billing JWT>`, the token `POST /api/auth/login` gives a wallet.

@@ -46,14 +46,17 @@ The app signs in with a wallet signature and gets a token, the billing JWT, for 
 | Setting | Default | What it does |
 | --- | --- | --- |
 | `AUTH_DOMAIN` | `https://app.local.permapress.xyz:5173` | The app's origin. A sign-in made for any other is refused, and links in email open here |
-| `BILLING_JWT_SECRET` | A development value | Secret. Signs the billing JWT |
+| `BILLING_JWT_SECRET` | A development value | Secret. Signs the billing JWT. Set your own in production: the default is public, and anyone who knows it can sign in as any wallet |
 | `BILLING_CORS_ORIGINS` | `*` | Comma-separated origins whose pages may call `/api/` from a browser |
 | `STRIPE_API_KEY` | None | Secret. Stripe key for Checkout, the billing portal and reading subscriptions. Use a test key locally |
 | `STRIPE_PRICE_ID` | None | Price of Premium |
 | `STRIPE_HANDLE_PRICE_ID` | None | One-time price of a handle. Unset, handles can't be bought |
 | `STRIPE_WEBHOOK_SECRET` | None | Secret. Checks that a webhook came from Stripe |
 | `STRIPE_WEBHOOK_SECRET_FILE` | `/run/stripe/webhook_secret` locally | File to read that secret from. The local Stripe listener writes it |
-| `BETA_JWT_SECRET` | A development value | Secret. Signs the token an invite code gives |
+| `BETA_JWT_SECRET` | A development value | Secret. Signs the token an invite code gives. Set your own in production: the default is public |
+
+The local Stripe listener uses `STRIPE_CLI_API_KEY` if it is set, and `STRIPE_API_KEY` otherwise. The key
+needs permission to open a Stripe CLI session.
 
 ## Auto-publish
 
@@ -63,7 +66,7 @@ The app signs in with a wallet signature and gets a token, the billing JWT, for 
 | `FEED_PUBLISH_URL` | `http://feed-publish:1987` | Service that publishes a post |
 | `FEED_PUBLISH_TIMEOUT_SECONDS` | `300` | How long Django waits for a publish |
 | `FEED_CHECK_NOW_COOLDOWN_SECONDS` | `120` | Shortest time between two checks of one feed that an author asks for |
-| `AUTOMATION_KEY_SECRET` | `DJANGO_SECRET_KEY` | Secret. Encrypts the keys Auto-publish signs with |
+| `AUTOMATION_KEY_SECRET` | `DJANGO_SECRET_KEY` | Secret. Encrypts the keys Auto-publish signs with. Set it before the first key is created: keys stored before a change can't be read after it |
 | `MODULAR_ACCOUNT_MODULE_CONTRACT` | None | Address of the Seed executor. Must match the app's `VITE_MODULAR_ACCOUNT_MODULE_CONTRACT`. feed-publish needs it to publish |
 | `FEED_INGEST_ALLOW_HOSTS` | Set by Compose to the test feeds | Comma-separated hosts that may be fetched even though they resolve to a private address |
 
@@ -92,14 +95,14 @@ These apply to importing an existing archive, which is unfinished and off in pro
 
 | Setting | Default | What it does |
 | --- | --- | --- |
-| `MAILGUN_API_KEY` | None | Secret. Sends email through Mailgun. Locally, email is printed to the console without it |
-| `MAILGUN_DOMAIN` | None | Sending domain. Required with the key |
+| `MAILGUN_API_KEY` | None | Secret. Sends email through Mailgun. Required in production. Locally, email is printed to the console without it |
+| `MAILGUN_DOMAIN` | None | Sending domain. Required with the key, and in production |
 | `MAILGUN_API_URL` | `https://api.mailgun.net/v3` | Mailgun's address. EU accounts use another |
 | `DJANGO_EMAIL_BACKEND` | Console, or Mailgun when its key is set | Django email backend class. Production always uses Mailgun |
 | `DJANGO_DEFAULT_FROM_EMAIL` | `PermaPress <noreply@mg.permapress.xyz>` | Sender of email |
 | `DJANGO_SERVER_EMAIL` | `DJANGO_DEFAULT_FROM_EMAIL` | Sender of error reports |
 | `SUPPORT_INBOX_EMAIL` | `support@permapress.xyz` | Reply address on email to authors |
-| `SUPPORT_JWT_SECRET` | A development value | Secret. Signs the token support staff use to help an author who allowed it |
+| `SUPPORT_JWT_SECRET` | A development value; none in production | Secret. Signs the token support staff use to help an author who allowed it. Unset in production, support access is off |
 | `SUPPORT_ACCESS_DEFAULT_ON` | `False` | Whether support access starts on for a new Premium account |
 | `SUPPORT_CHANGES_EMAIL_DELAY_SECONDS` | `900` | How long after support's last change to a feed its owner is emailed |
 
@@ -205,7 +208,7 @@ Only `config/settings/production.py` reads these.
 | `DB_POOL_MAX_SIZE` | `20` | Most connections each process opens. Times the number of processes, it must stay under PostgreSQL's limit |
 | `DB_POOL_TIMEOUT` | `10` | Seconds to wait for a free connection |
 | `DJANGO_EMAIL_SUBJECT_PREFIX` | `[PermaPress] ` | Start of the subject of email to administrators |
-| `SENTRY_DSN` | None | Required. Sentry project that errors are sent to |
+| `SENTRY_DSN` | None | Must be present, but may be empty to turn Sentry off. Sentry project that errors are sent to |
 | `SENTRY_ENVIRONMENT` | `PERMAPRESS_ENV`, else `production` | Environment name in Sentry |
 | `SENTRY_TRACES_SAMPLE_RATE` | `0` | Share of requests traced |
 | `DJANGO_SENTRY_LOG_LEVEL` | `20` | Lowest log level, as a number, kept as context for an error |

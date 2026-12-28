@@ -20,6 +20,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The steps below run the API's code, which must not find this job's token.
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24

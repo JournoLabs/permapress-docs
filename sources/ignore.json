@@ -20,7 +20,6 @@
   },
   "reader": {
     "CACHE_DIR": "Read by @seedprotocol/query; described on the page in prose",
-    "PUBLIC_CHAIN_ATTESTATION_EXPLORER": "Part of the shared chain profile; the Reader does nothing with it",
     "PUBLIC_CHAIN_BUNDLER_URL": "Part of the shared chain profile; the Reader does nothing with it",
     "PUBLIC_CHAIN_CURRENCY_NAME": "Part of the shared chain profile; the Reader does nothing with it",
     "PUBLIC_CHAIN_CURRENCY_SYMBOL": "Part of the shared chain profile; the Reader does nothing with it",
