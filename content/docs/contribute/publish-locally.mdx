@@ -12,7 +12,8 @@ only the second can be run on your own machine:
 The app and the API contain clients for the gateway, but there is no public gateway you can run yourself.
 If an upload fails, publishing stops before anything reaches the chain.
 
-If someone who runs a gateway has given you access:
+If someone who runs a gateway has given you access, use the settings below. They come from the code;
+publishing from a clone with them hasn't been tested.
 
 - For the web app, set its key as `SEED_GATEWAY_HYPER_KEY` in the API's `.envs/.local/.django`, and
   `SEED_PUBLISH_API_KEY` if they gave you one. Uploads go through
