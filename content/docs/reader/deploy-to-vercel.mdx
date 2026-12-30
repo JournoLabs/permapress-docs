@@ -1,34 +1,52 @@
 ---
 title: Deploy to Vercel
-description: Project settings for putting your fork of the Reader online.
+description: Put your fork of the Reader online with Vercel's CLI.
 ---
 
-<Callout type="warn">
-These steps come from the repository's own configuration. The production build was tested, but not a
-deployment to a new Vercel project.
-</Callout>
+You need a Vercel account and its CLI, logged in. An old CLI is refused, so the commands below run the
+newest one with `bunx`.
 
 Before you deploy, make the changes in
-[Replace the PermaPress parts](/docs/reader/replace-the-permapress-parts), and check that it builds:
+[Replace the PermaPress parts](/docs/reader/replace-the-permapress-parts). `site` must be the address the
+Reader will have: your own domain, or `https://<project>.vercel.app`. Then check that it builds:
 
 ```bash
 bun run build:reader
 ```
 
-Import your fork into Vercel as a new project, with these settings:
+## Create the project
 
-| Setting | Value |
-| --- | --- |
-| Root Directory | `apps/reader` |
-| Build Command | `bun run build` |
-| Output Directory | Leave the default |
-| Production Branch | Your fork's branch. Vercel picks `staging`, the default branch |
+Run these at the root of the repository. Replace `my-reader` with a project name and `my-team` with your
+team's ID from `bunx vercel@latest teams ls`:
 
-`apps/reader/vercel.json` turns off automatic deployments of `main` and `staging`. Remove the `git` entry
-from it in your fork, or deploy with Vercel's CLI.
+```bash
+bunx vercel@latest project create my-reader --scope my-team
+bunx vercel@latest project update my-reader --scope my-team \
+  --root-directory apps/reader --build-command "bun run build"
+bunx vercel@latest link --yes --scope my-team --project my-reader
+```
 
-A page that reads a directory for the first time can take longer than 15 seconds, so the Reader asks for
-up to 60 seconds for each request. Your Vercel plan must allow that.
+Leave the other settings as they are. The framework stays unset, shown as **Other**, and the Reader still
+builds and runs. No environment variable is required;
+[Reader settings](/docs/reference/reader-settings) lists the optional ones.
 
-No environment variable is required. [Reader settings](/docs/reference/reader-settings) lists the optional
-ones.
+## Deploy
+
+```bash
+bunx vercel@latest deploy --prod --yes --scope my-team
+```
+
+The command prints the production address when it finishes. If `my-reader.vercel.app` was taken, the address
+is different: put the one it printed in `site` and deploy again.
+
+Open the production address to check the result. The separate address of each deployment asks visitors to
+log in to Vercel, under the protection a new project starts with.
+
+The first request for a directory can take more than 20 seconds, so the Reader asks for up to 60 seconds
+for each request. Your Vercel plan must allow that.
+
+## Deploy from Git
+
+Importing a fork in Vercel's dashboard hasn't been tested. `apps/reader/vercel.json` turns off automatic
+deployments of `main` and `staging`, so a project connected to Git needs the `git` entry removed from that
+file. Deploying with the CLI works with the entry in place.
